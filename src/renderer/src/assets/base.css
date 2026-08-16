@@ -1,0 +1,5 @@
+/* base.css — custom CSS variables and overrides beyond Tailwind's preflight */
+
+:root {
+  --color-accent: #3b82f6; /* blue-500 */
+}

@@ -1,0 +1,76 @@
+appId: com.ultron.app
+productName: Ultron
+copyright: Copyright © 2025 Ultron AI. All rights reserved.
+
+# ── Output ────────────────────────────────────────────────────────────────────
+directories:
+  buildResources: build
+  output: C:\UltronBuild\dist
+
+# ── Electron source files ─────────────────────────────────────────────────────
+files:
+  - '!**/.vscode/*'
+  - '!src/*'
+  - '!electron.vite.config.{js,ts,mjs,cjs}'
+  - '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}'
+  - '!{.env,.env.*,.npmrc}'
+  - '!{tsconfig.json,tsconfig.node.json,tsconfig.web.json}'
+  - '!{postcss.config.js,tailwind.config.js}'
+
+# ── Extra resources bundled into the installer ───────────────────────────────
+# Everything listed here is copied to:
+#   Windows: <install dir>\resources\
+# At runtime: process.resourcesPath points there.
+extraResources:
+  # The entire PyInstaller output folder
+  - from: "../backend/dist/ultron_backend"
+    to: "ultron_backend"
+    filter:
+      - "**/*"
+  # Production .env bundled next to the EXE
+  - from: "../backend/.env.production"
+    to: "ultron_backend/.env"
+
+# ── Unpack from asar ──────────────────────────────────────────────────────────
+asarUnpack:
+  - resources/**
+  - '**/*.node'
+
+# ── Windows ───────────────────────────────────────────────────────────────────
+win:
+  icon: build/icon.ico
+  legalTrademarks: Ultron AI
+  requestedExecutionLevel: asInvoker
+  target:
+    - target: nsis
+      arch: [x64]
+    - target: portable
+      arch: [x64]
+
+# ── NSIS installer ────────────────────────────────────────────────────────────
+nsis:
+  artifactName: Ultron-${version}-Setup.${ext}
+  shortcutName: Ultron
+  uninstallDisplayName: Ultron AI Assistant
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  menuCategory: Ultron AI
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  allowElevation: false
+  runAfterFinish: true
+  deleteAppDataOnUninstall: false
+  include: build/installer.nsh
+
+# ── Portable EXE ─────────────────────────────────────────────────────────────
+portable:
+  artifactName: Ultron-${version}-Portable.${ext}
+
+npmRebuild: false
+
+publish:
+  provider: generic
+  url: https://ultron.ai/updates
